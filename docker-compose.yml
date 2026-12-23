@@ -1,0 +1,28 @@
+services:
+  userdb:
+    image: postgres:16
+    container_name: userdb-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${USERDB_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${USERDB_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${USERDB_POSTGRES_DB_NAME}
+
+    volumes:
+      - user-data-postgres:/var/lib/postgresql/data # папка для хранения данных, дефолтная
+
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${USERDB_POSTGRES_USER}", "-d", "${USERDB_POSTGRES_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    networks:
+      - userdata # сеть докера для подключения между контейнерами
+
+volumes:
+  user-data-postgres:
+
+networks:
+  userdata:
